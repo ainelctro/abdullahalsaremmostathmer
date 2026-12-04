@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b2e">
+<title>عبدالله الصارم الاستثمارية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" href="assets/logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الصارم الاستثمارية">
+<meta name="description" content="نظام حسابات المستثمرين — عبدالله الصارم الاستثمارية: حساب الأرباح، الإشعارات التلقائية، كشوف الحساب، سندات القبض والصرف.">
+</head>
+<body>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><img id="brandLogoImg" src="assets/logo.svg" alt="logo"></div>
+      <div class="brand-text">
+        <div class="brand-ar" data-i18n="company.ar">عبدالله الصارم الاستثمارية</div>
+        <div class="brand-en" data-i18n="company.en">Abdullah Alsarem Investment</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" data-view="dashboard"><span class="ico">📊</span><span data-i18n="nav.dashboard">لوحة التحكم</span></button>
+      <button class="nav-item" data-view="investors"><span class="ico">👥</span><span data-i18n="nav.investors">المستثمرون</span><span class="badge" id="navCountInv"></span></button>
+      <button class="nav-item" data-view="deposits"><span class="ico">📥</span><span data-i18n="nav.deposits">التوريدات</span></button>
+      <button class="nav-item" data-view="payouts"><span class="ico">💸</span><span data-i18n="nav.payouts">دورات الصرف</span></button>
+      <button class="nav-item" data-view="notifications"><span class="ico">🔔</span><span data-i18n="nav.notifications">الإشعارات</span><span class="badge badge-dot" id="navNotifBadge"></span></button>
+      <button class="nav-item" data-view="reports"><span class="ico">📑</span><span data-i18n="nav.reports">التقارير</span></button>
+      <button class="nav-item" data-view="settings"><span class="ico">⚙️</span><span data-i18n="nav.settings">الإعدادات</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <button class="lang-toggle" id="langToggle"><span id="langLabel">English</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="menu">☰</button>
+      <div class="page-title">
+        <h1 id="viewTitle" data-i18n="nav.dashboard">لوحة التحكم</h1>
+        <p id="viewSub" class="muted"></p>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="voiceBtn" title="Voice command">🎙️</button>
+        <button class="icon-btn" id="notifBtn" title="Notifications">🔔<span class="dot" id="notifDot"></span></button>
+        <button class="btn btn-primary" id="quickDepositBtn"><span>＋</span> <span data-i18n="action.deposit">توريد</span></button>
+      </div>
+    </header>
+
+    <!-- Payout alert banner -->
+    <div id="alertBanner" class="alert-banner hidden"></div>
+
+    <section class="views" id="views">
+
+      <!-- DASHBOARD -->
+      <section class="view is-active" data-view="dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3 data-i18n="dash.nextCycle">دورة الصرف القادمة</h3></div>
+            <div class="card-body" id="nextCycleBox"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3 data-i18n="dash.eligibleSoon">المستحقون للصرف (خلال 30 يوم)</h3></div>
+            <div class="card-body scroll-y" id="eligibleSoonBox"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 data-i18n="dash.recent">آخر العمليات</h3></div>
+          <div class="card-body" id="recentBox"></div>
+        </div>
+      </section>
+
+      <!-- INVESTORS -->
+      <section class="view" data-view="investors">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-ico">🔍</span>
+            <input type="search" id="invSearch" data-i18n-ph="search.investors" placeholder="بحث بالاسم أو رقم الحساب…">
+          </div>
+          <select id="invFilter" class="sel">
+            <option value="all" data-i18n="filter.all">الكل</option>
+            <option value="active" data-i18n="status.active">نشط</option>
+            <option value="matured" data-i18n="status.matured">مستحق للسحب</option>
+            <option value="locked" data-i18n="status.locked">مقفل</option>
+            <option value="inactive" data-i18n="status.inactive">غير نشط</option>
+          </select>
+          <div class="spacer"></div>
+          <button class="btn btn-ghost" id="invExportCsv">⬇️ CSV</button>
+          <button class="btn btn-primary" id="invAddBtn">＋ <span data-i18n="action.addInvestor">مستثمر جديد</span></button>
+        </div>
+        <div class="card"><div class="card-body" id="invTableBox"></div></div>
+      </section>
+
+      <!-- DEPOSITS -->
+      <section class="view" data-view="deposits">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span class="search-ico">🔍</span>
+            <input type="search" id="depSearch" data-i18n-ph="search.deposits" placeholder="بحث…">
+          </div>
+          <select id="depFilterInvestor" class="sel"></select>
+          <div class="spacer"></div>
+          <button class="btn btn-ghost" id="depExportCsv">⬇️ CSV</button>
+          <button class="btn btn-primary" id="depAddBtn">＋ <span data-i18n="action.deposit">توريد</span></button>
+        </div>
+        <div class="card"><div class="card-body" id="depTableBox"></div></div>
+      </section>
+
+      <!-- PAYOUTS -->
+      <section class="view" data-view="payouts">
+        <div class="toolbar">
+          <div class="spacer"></div>
+          <button class="btn btn-ghost" id="cyclePrintList">🖨️ <span data-i18n="action.printList">طباعة كشف الصرف</span></button>
+          <button class="btn btn-primary" id="cycleAddBtn">＋ <span data-i18n="action.newCycle">دورة صرف جديدة</span></button>
+        </div>
+        <div class="card"><div class="card-body" id="cycleListBox"></div></div>
+        <div class="card" id="cycleDetailCard" style="display:none">
+          <div class="card-head"><h3 id="cycleDetailTitle"></h3></div>
+          <div class="card-body" id="cycleDetailBox"></div>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section class="view" data-view="notifications">
+        <div class="toolbar">
+          <div class="spacer"></div>
+          <button class="btn btn-ghost" id="notifReadAll" data-i18n="action.markAllRead">تعليم الكل كمقروء</button>
+          <button class="btn btn-primary" id="notifGenerate" data-i18n="action.runCheck">تشغيل فحص الإشعارات</button>
+        </div>
+        <div id="notifList" class="notif-list"></div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="view" data-view="reports">
+        <div class="toolbar">
+          <div class="spacer"></div>
+        </div>
+        <div class="report-grid" id="reportGrid"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" data-view="settings">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3 data-i18n="set.company">بيانات المنشأة</h3></div>
+            <div class="card-body" id="setCompany"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3 data-i18n="set.finance">المعطيات المالية</h3></div>
+            <div class="card-body" id="setFinance"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3 data-i18n="set.logo">الشعار</h3></div>
+            <div class="card-body" id="setLogo"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3 data-i18n="set.data">البيانات والنسخ الاحتياطي</h3></div>
+            <div class="card-body" id="setData"></div>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<div id="modalRoot" class="modal-root hidden">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="icon-btn" data-close="1">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div id="printRoot" class="print-root"></div>
+<div id="toastRoot" class="toast-root"></div>
+
+<!-- Voice command console -->
+<div id="voicePanel" class="voice-panel hidden">
+  <div class="voice-head">
+    <div class="voice-title"><span class="pulse" id="voicePulse"></span><span id="voiceTitle">الإدخال الصوتي</span></div>
+    <button class="icon-btn" id="voiceClose">✕</button>
+  </div>
+  <div class="voice-body">
+    <p class="voice-hint" id="voiceHint"></p>
+    <div class="voice-transcript" id="voiceTranscript"></div>
+    <div class="voice-cmds" id="voiceCmds"></div>
+  </div>
+  <div class="voice-foot">
+    <button class="btn btn-primary" id="voiceMic">🎙️ <span data-i18n="voice.start">ابدأ التسجيل</span></button>
+    <button class="btn btn-ghost" id="voiceStop">■ <span data-i18n="voice.stop">إيقاف</span></button>
+    <button class="btn btn-ghost" id="voiceRead">🔊 <span data-i18n="voice.readAloud">قراءة aloud</span></button>
+  </div>
+</div>
+
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/calc.js"></script>
+<script src="assets/js/docs.js"></script>
+<script src="assets/js/voice.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

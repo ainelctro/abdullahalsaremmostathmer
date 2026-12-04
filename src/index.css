@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+  width: 100%;
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+:root {
+  --green-900: #07261d;
+  --green-850: #092f24;
+  --green-800: #0d3b2e;
+  --green-700: #12503d;
+  --green-600: #1a6b51;
+  --gold-600: #b58d19;
+  --gold-500: #c9a227;
+  --gold-400: #dcb84a;
+  --gold-100: #fbf5e2;
+  --ink-900: #141a17;
+  --ink-700: #3c4642;
+  --ink-500: #6b7772;
+  --ink-300: #9aa5a0;
+  --line: #e2e7e4;
+  --bg: #f4f6f4;
+  --surface: #ffffff;
+  --surface-2: #fafbfa;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area padding utilities for mobile phones */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Print Engine Styles */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .page-break-after {
+    page-break-after: always;
+  }
+}
+
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}

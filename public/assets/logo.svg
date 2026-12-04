@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Abdullah Alsarem Investment">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12503d"/>
+      <stop offset="0.55" stop-color="#0d3b2e"/>
+      <stop offset="1" stop-color="#062019"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6c65c"/>
+      <stop offset="1" stop-color="#c9a227"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e2a2"/>
+      <stop offset="1" stop-color="#d9b543"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="256" height="256" rx="54" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="47" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.55"/>
+
+  <!-- crest -->
+  <path d="M128 34 C166 50 194 54 210 54 C210 132 178 196 128 224 C78 196 46 132 46 54 C62 54 90 50 128 34 Z"
+        fill="#08271d" stroke="url(#gold)" stroke-width="3" opacity="0.95"/>
+
+  <!-- ascending bars -->
+  <rect x="84"  y="146" width="20" height="42"  rx="5" fill="url(#goldSoft)" opacity="0.55"/>
+  <rect x="110" y="126" width="20" height="62"  rx="5" fill="url(#goldSoft)" opacity="0.8"/>
+  <rect x="136" y="104" width="20" height="84"  rx="5" fill="url(#gold)"/>
+
+  <!-- baseline -->
+  <rect x="74" y="190" width="102" height="4" rx="2" fill="url(#gold)" opacity="0.7"/>
+
+  <!-- growth arrow -->
+  <path d="M78 134 L112 110 L134 122 L176 82" fill="none" stroke="url(#gold)" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M158 80 L180 78 L178 100" fill="none" stroke="url(#gold)" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- crest base ornament -->
+  <path d="M104 206 C116 212 140 212 152 206" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+</svg>

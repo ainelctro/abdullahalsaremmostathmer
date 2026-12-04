@@ -1,0 +1,58 @@
+{
+  "id": "/",
+  "name": "عبدالله الصارم الاستثمارية — نظام حسابات المستثمرين",
+  "short_name": "الصارم",
+  "description": "نظام متكامل لإدارة حسابات المستثمرين، احتساب الأرباح الشهرية بنسبة 40%–45%، كشوف الحساب وسندات القبض والدفع والإشعارات التلقائية.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0d3b2e",
+  "theme_color": "#0d3b2e",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["finance", "business"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "توريد جديد",
+      "short_name": "توريد",
+      "description": "إضافة توريد لمستثمر",
+      "url": "/?action=deposit",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "كشف حساب",
+      "short_name": "كشف",
+      "description": "استعراض كشوف حساب المستثمرين",
+      "url": "/?action=statement",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

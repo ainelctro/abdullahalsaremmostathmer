@@ -1,0 +1,10 @@
+{
+  "name": "Remix عبدالله الصارم الاستثمارية — نظام حسابات المستثمرين",
+  "description": "نظام متكامل لإدارة حسابات المستثمرين واحتساب الأرباح الشهرية بنسبة 40%–45% مع قفل الأصول وكشوف الحساب والسندات والإدخال الصوتي، متوافق كلياً مع متطلبات متجر جوجل بلاي PWA و APK.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

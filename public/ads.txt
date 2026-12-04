@@ -1,0 +1,6 @@
+# ads.txt — Authorized Digital Sellers
+# عبدالله الصارم الاستثمارية — Abdullah Al-Sarem Investment
+
+# Google AdSense
+google.com, pub-8057688628442184, DIRECT, f08c47fec0942fa0
+google.com, pub-8195195210841378, DIRECT, f08c47fec0942fa0

@@ -1,0 +1,43 @@
+{
+  "name": "alsarem-investment-desktop",
+  "version": "1.0.0",
+  "description": "عبدالله الصارم الاستثمارية — تطبيق سطح المكتب لإدارة حسابات المستثمرين والعوائد",
+  "main": "main.js",
+  "author": "عبدالله الصارم الاستثمارية <admin@abdullahalsarem.net>",
+  "homepage": "https://abdullahalsarem.net",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win portable",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux AppImage"
+  },
+  "build": {
+    "appId": "net.abdullahalsarem.desktop",
+    "productName": "عبدالله الصارم الاستثمارية",
+    "copyright": "Copyright © 2026 Abdullah Alsarem Investment",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "win": {
+      "target": ["portable", "nsis"],
+      "icon": "assets/icon.ico",
+      "artifactName": "Alsarem-Investment-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.finance"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "assets/icon.png",
+      "category": "Office;Finance;"
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}
