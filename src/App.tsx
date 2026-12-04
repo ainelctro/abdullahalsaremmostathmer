@@ -5,6 +5,7 @@ import {
   Deposit,
   Investor,
   Language,
+  LicenseInfo,
   NotificationItem,
   Payout,
   Team,
@@ -22,6 +23,7 @@ import { CalcUtil, InvestmentCalcEngine } from './lib/calc';
 import { DICTIONARY } from './lib/i18n';
 import { usePWAInstall, useOnlineStatus } from './lib/usePWAInstall';
 import { getCurrentUser, hasPermission, INITIAL_USERS, ROLE_CONFIGS } from './lib/permissions';
+import { getLocalLicenseSnapshot, syncLicenseStatus } from './lib/license';
 
 // Components
 import { Header } from './components/Header';
@@ -46,6 +48,8 @@ import { DocumentModal, DocumentType } from './components/DocumentModal';
 import { VoiceModal } from './components/VoiceModal';
 import { AIAgentModal } from './components/AIAgentModal';
 import { SplashScreen } from './components/SplashScreen';
+import { TrialBanner } from './components/TrialBanner';
+import { TrialActivationModal } from './components/TrialActivationModal';
 import { speakText } from './lib/voice';
 import {
   WifiOff,
@@ -79,6 +83,8 @@ export default function App() {
   const [isAIAgentOpen, setIsAIAgentOpen] = useState(false);
   const [isUserSwitchOpen, setIsUserSwitchOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isActivationModalOpen, setIsActivationModalOpen] = useState(false);
+  const [licenseInfo, setLicenseInfo] = useState<LicenseInfo>(() => getLocalLicenseSnapshot());
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return localStorage.getItem('alsarem_auth_session') === 'true';
@@ -242,6 +248,7 @@ export default function App() {
     isVoiceOpen ||
     isAIAgentOpen ||
     isUserSwitchOpen ||
+    (isActivationModalOpen && licenseInfo.status !== 'expired') ||
     docModal.isOpen ||
     isMobileMenuOpen;
 
@@ -257,6 +264,9 @@ export default function App() {
       if (isVoiceOpen) setIsVoiceOpen(false);
       if (isAIAgentOpen) setIsAIAgentOpen(false);
       if (isUserSwitchOpen) setIsUserSwitchOpen(false);
+      if (isActivationModalOpen && licenseInfo.status !== 'expired') {
+        setIsActivationModalOpen(false);
+      }
       if (docModal.isOpen) setDocModal((prev) => ({ ...prev, isOpen: false }));
       if (isMobileMenuOpen) setIsMobileMenuOpen(false);
     };
@@ -264,6 +274,19 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, [anyModalOpen]);
+
+  // Sync 14-day trial & activation license status from server (with offline fallback)
+  useEffect(() => {
+    let cancelled = false;
+    syncLicenseStatus().then((info) => {
+      if (!cancelled) {
+        setLicenseInfo(info);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Handle URL hash routing (e.g. #privacy for Google Play Console requirement)
   useEffect(() => {
@@ -982,6 +1005,38 @@ export default function App() {
 
   const logoSrc = appState.settings.logo || appState.settings.logoUrl;
 
+  // Enforce Mandatory Activation Gate when the 14-day trial expires
+  if (licenseInfo.status === 'expired') {
+    return (
+      <div className="min-h-[100dvh] bg-[#071510] text-white flex flex-col font-['Tajawal',sans-serif]">
+        {showSplash && (
+          <SplashScreen
+            companyAr={appState.settings.companyAr}
+            companyEn={appState.settings.companyEn}
+            taglineAr={appState.settings.taglineAr}
+            logoSrc={logoSrc}
+            onFinish={() => setShowSplash(false)}
+          />
+        )}
+        <TrialActivationModal
+          isOpen={true}
+          canDismiss={false}
+          lang={lang}
+          license={licenseInfo}
+          companyAr={appState.settings.companyAr}
+          companyEn={appState.settings.companyEn}
+          logoSrc={logoSrc}
+          onLicenseUpdated={(next) => {
+            setLicenseInfo(next);
+            if (next.status !== 'expired') {
+              setIsActivationModalOpen(false);
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
   // Enforce Login Gate if not authenticated
   if (!isAuthenticated) {
     return (
@@ -1118,6 +1173,13 @@ export default function App() {
 
           {/* View Container */}
           <main className="flex-1 p-2.5 sm:p-5 lg:p-6 xl:p-8 max-w-[1440px] w-full mx-auto pb-28 lg:pb-10">
+            {/* Trial Status Workspace Banner */}
+            <TrialBanner
+              lang={lang}
+              license={licenseInfo}
+              onOpenActivation={() => setIsActivationModalOpen(true)}
+            />
+
             {/* Investor Role Welcome Banner */}
             {isInvestorUser && currentInvestor && (
               <div className="mb-4 sm:mb-6 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-[#0d3b2e] via-[#12503d] to-[#07261d] text-white border border-[#c9a227]/40 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -1348,6 +1410,8 @@ export default function App() {
                   onWipeData={handleWipeData}
                   onOpenPrivacy={() => setIsPrivacyOpen(true)}
                   onOpenTerms={() => setIsTermsOpen(true)}
+                  licenseInfo={licenseInfo}
+                  onOpenActivation={() => setIsActivationModalOpen(true)}
                 />
               ) : (
                 <div className="p-8 sm:p-12 text-center bg-white rounded-3xl border border-gray-200 shadow-xs max-w-xl mx-auto my-8 space-y-4">
@@ -1411,6 +1475,19 @@ export default function App() {
           setIsLoginModalOpen(false);
         }}
         canDismiss={true}
+      />
+
+      {/* Trial & Activation Modal */}
+      <TrialActivationModal
+        isOpen={isActivationModalOpen}
+        canDismiss={true}
+        onClose={() => setIsActivationModalOpen(false)}
+        lang={lang}
+        license={licenseInfo}
+        companyAr={appState.settings.companyAr}
+        companyEn={appState.settings.companyEn}
+        logoSrc={logoSrc}
+        onLicenseUpdated={(next) => setLicenseInfo(next)}
       />
 
       {/* Google Play / APK Hub Modal */}

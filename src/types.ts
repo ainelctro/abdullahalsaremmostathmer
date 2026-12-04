@@ -247,3 +247,36 @@ export interface StatementRow {
   profitPaid: number;
   profitBalance: number;
 }
+
+export type LicenseStatus = 'trial' | 'expired' | 'activated';
+export type LicensePlan = 'trial' | 'monthly' | 'annual' | 'lifetime';
+
+export interface LicenseInfo {
+  deviceId: string;
+  status: LicenseStatus;
+  plan: LicensePlan;
+  trialDaysTotal: number;
+  trialStartedAt: string;
+  trialExpiresAt: string;
+  daysRemaining: number;
+  activatedAt?: string | null;
+  licenseExpiresAt?: string | null;
+  activationCode?: string | null;
+  payerName?: string | null;
+  paymentRef?: string | null;
+  lastCheckedAt: string;
+}
+
+export interface ActivationRequest {
+  id: string;
+  deviceId: string;
+  companyName: string;
+  payerName: string;
+  paymentRef: string;
+  contactEmail?: string;
+  notes?: string;
+  status: 'pending' | 'issued';
+  issuedCode?: string;
+  createdAt: string;
+}
+

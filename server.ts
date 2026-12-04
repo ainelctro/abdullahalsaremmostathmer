@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 
@@ -168,13 +169,214 @@ function extractAiErrorInfo(err: any, lang: 'ar' | 'en' = 'ar'): { status: numbe
   };
 }
 
+const MANAGER_EMAIL = 'malek.arr2006@gmail.com';
+const TRIAL_DAYS = 14;
+const LICENSE_STORE_PATH = path.resolve(__dirname, '.alsarem-license-store.json');
+const IN_MEMORY_SIGNING_KEY = crypto.randomBytes(32).toString('hex');
+
+function getLicenseSigningKey(): string {
+  return process.env.LICENSE_SIGNING_SECRET?.trim() || IN_MEMORY_SIGNING_KEY;
+}
+
+interface StoredDeviceLicense {
+  deviceId: string;
+  status: 'trial' | 'expired' | 'activated';
+  plan: 'trial' | 'monthly' | 'annual' | 'lifetime';
+  trialStartedAt: string;
+  trialExpiresAt: string;
+  activatedAt?: string | null;
+  licenseExpiresAt?: string | null;
+  activationCodeMasked?: string | null;
+  payerName?: string | null;
+  paymentRef?: string | null;
+  lastCheckedAt: string;
+}
+
+interface StoredIssuedKey {
+  id: string;
+  codeHash: string;
+  codePreview: string;
+  deviceId: string;
+  plan: 'monthly' | 'annual' | 'lifetime';
+  payerName?: string;
+  paymentRef?: string;
+  issuedAt: string;
+  expiresAt: string | null;
+  redeemedAt: string | null;
+}
+
+interface StoredActivationRequest {
+  id: string;
+  deviceId: string;
+  companyName: string;
+  payerName: string;
+  paymentRef: string;
+  contactEmail?: string;
+  notes?: string;
+  status: 'pending' | 'issued';
+  issuedCode?: string;
+  createdAt: string;
+}
+
+interface LicenseStore {
+  managerAuth: {
+    salt: string;
+    passcodeHash: string;
+    claimedAt: string;
+  } | null;
+  devices: Record<string, StoredDeviceLicense>;
+  issuedKeys: StoredIssuedKey[];
+  requests: StoredActivationRequest[];
+}
+
+function readLicenseStore(): LicenseStore {
+  try {
+    if (fs.existsSync(LICENSE_STORE_PATH)) {
+      const raw = fs.readFileSync(LICENSE_STORE_PATH, 'utf-8');
+      const parsed = JSON.parse(raw);
+      return {
+        managerAuth: parsed.managerAuth || null,
+        devices: parsed.devices || {},
+        issuedKeys: Array.isArray(parsed.issuedKeys) ? parsed.issuedKeys : [],
+        requests: Array.isArray(parsed.requests) ? parsed.requests : [],
+      };
+    }
+  } catch (err) {
+    console.error('Error reading license store:', err);
+  }
+  return { managerAuth: null, devices: {}, issuedKeys: [], requests: [] };
+}
+
+function writeLicenseStore(store: LicenseStore): void {
+  try {
+    fs.writeFileSync(LICENSE_STORE_PATH, JSON.stringify(store, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Error writing license store:', err);
+  }
+}
+
+function normalizeDeviceId(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.trim().toUpperCase();
+  if (!/^ALS-[A-Z0-9]{4,12}(-[A-Z0-9]{4,12})?$/.test(cleaned)) return null;
+  return cleaned;
+}
+
+function addDaysIso(isoDate: string, days: number): string {
+  const d = new Date(isoDate);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+}
+
+function computeDaysRemaining(expiresIso: string): number {
+  const diff = new Date(expiresIso).getTime() - Date.now();
+  if (diff <= 0) return 0;
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
+
+function buildClientLicensePayload(dev: StoredDeviceLicense) {
+  const now = new Date();
+  let status = dev.status;
+  let daysRemaining = 0;
+
+  if (status === 'activated') {
+    if (dev.licenseExpiresAt) {
+      const exp = new Date(dev.licenseExpiresAt);
+      if (exp.getTime() <= now.getTime()) {
+        status = 'expired';
+        daysRemaining = 0;
+      } else {
+        daysRemaining = computeDaysRemaining(dev.licenseExpiresAt);
+      }
+    } else {
+      daysRemaining = 36500; // lifetime
+    }
+  } else {
+    const trialExp = new Date(dev.trialExpiresAt);
+    if (trialExp.getTime() <= now.getTime()) {
+      status = 'expired';
+      daysRemaining = 0;
+    } else {
+      status = 'trial';
+      daysRemaining = computeDaysRemaining(dev.trialExpiresAt);
+    }
+  }
+
+  return {
+    deviceId: dev.deviceId,
+    status,
+    plan: dev.plan,
+    trialDaysTotal: TRIAL_DAYS,
+    trialStartedAt: dev.trialStartedAt,
+    trialExpiresAt: dev.trialExpiresAt,
+    daysRemaining,
+    activatedAt: dev.activatedAt || null,
+    licenseExpiresAt: dev.licenseExpiresAt || null,
+    activationCode: dev.activationCodeMasked || null,
+    payerName: dev.payerName || null,
+    paymentRef: dev.paymentRef || null,
+    lastCheckedAt: now.toISOString(),
+  };
+}
+
+function hashActivationCode(code: string): string {
+  return crypto.createHash('sha256').update(code.trim().toUpperCase()).digest('hex');
+}
+
+function safeComparePasscode(input: string, expected: string): boolean {
+  const a = crypto.createHash('sha256').update(input).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+const managerSessions = new Map<string, { expiresAt: number }>();
+
+function issueManagerSessionToken(): string {
+  const token = crypto.randomBytes(32).toString('hex');
+  managerSessions.set(token, { expiresAt: Date.now() + 2 * 60 * 60 * 1000 });
+  return token;
+}
+
+function verifyManagerSession(req: express.Request): boolean {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) return false;
+  const token = authHeader.slice(7).trim();
+  if (!token) return false;
+  const session = managerSessions.get(token);
+  if (!session) return false;
+  if (Date.now() > session.expiresAt) {
+    managerSessions.delete(token);
+    return false;
+  }
+  return true;
+}
+
 async function createServer() {
   app.use(express.json({ limit: '15mb' }));
 
   app.use('/api', (req, res, next) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+    // Do NOT apply wildcard CORS on authenticated manager endpoints
+    if (!req.path.startsWith('/license/manager')) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+    } else {
+      const origin = req.headers.origin;
+      const rawHost = req.headers['x-forwarded-host'] || req.headers.host;
+      const host = typeof rawHost === 'string' ? rawHost.split(',')[0].trim() : '';
+      if (origin && host) {
+        try {
+          const originHost = new URL(origin).host;
+          if (originHost === host) {
+            res.setHeader('Access-Control-Allow-Origin', origin);
+            res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+          }
+        } catch {
+          // ignore malformed origin
+        }
+      }
+    }
     if (req.method === 'OPTIONS') {
       return res.status(204).end();
     }
@@ -183,6 +385,365 @@ async function createServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
+  });
+
+  // ==================== TRIAL & LICENSE ENDPOINTS ====================
+
+  app.get('/api/license/status', (req, res) => {
+    const deviceId = normalizeDeviceId(req.query.deviceId);
+    if (!deviceId) {
+      return res.status(400).json({ error: 'Invalid or missing deviceId.' });
+    }
+
+    const store = readLicenseStore();
+    let dev = store.devices[deviceId];
+
+    if (!dev) {
+      const nowIso = new Date().toISOString();
+      dev = {
+        deviceId,
+        status: 'trial',
+        plan: 'trial',
+        trialStartedAt: nowIso,
+        trialExpiresAt: addDaysIso(nowIso, TRIAL_DAYS),
+        lastCheckedAt: nowIso,
+      };
+      store.devices[deviceId] = dev;
+      writeLicenseStore(store);
+    } else {
+      const evaluated = buildClientLicensePayload(dev);
+      if (evaluated.status !== dev.status) {
+        dev.status = evaluated.status;
+        dev.lastCheckedAt = evaluated.lastCheckedAt;
+        writeLicenseStore(store);
+      }
+    }
+
+    return res.json({
+      license: buildClientLicensePayload(dev),
+      managerEmail: MANAGER_EMAIL,
+    });
+  });
+
+  app.post('/api/license/request', (req, res) => {
+    const deviceId = normalizeDeviceId(req.body?.deviceId);
+    if (!deviceId) {
+      return res.status(400).json({ error: 'Invalid deviceId.' });
+    }
+
+    const companyName = String(req.body?.companyName || '').trim().slice(0, 120);
+    const payerName = String(req.body?.payerName || '').trim().slice(0, 120);
+    const paymentRef = String(req.body?.paymentRef || '').trim().slice(0, 120);
+    const contactEmail = String(req.body?.contactEmail || '').trim().slice(0, 120);
+    const notes = String(req.body?.notes || '').trim().slice(0, 400);
+
+    if (!payerName) {
+      return res.status(400).json({ error: 'يرجى إدخال اسم العميل أو المودِع.' });
+    }
+
+    const store = readLicenseStore();
+    const newReq: StoredActivationRequest = {
+      id: `req_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+      deviceId,
+      companyName: companyName || 'عبدالله الصارم الاستثمارية',
+      payerName,
+      paymentRef: paymentRef || 'بانتظار التأكيد',
+      contactEmail,
+      notes,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+
+    store.requests.unshift(newReq);
+    store.requests = store.requests.slice(0, 100);
+    writeLicenseStore(store);
+
+    return res.json({ ok: true, request: newReq, managerEmail: MANAGER_EMAIL });
+  });
+
+  app.post('/api/license/activate', (req, res) => {
+    const deviceId = normalizeDeviceId(req.body?.deviceId);
+    const rawCode = typeof req.body?.activationKey === 'string' ? req.body.activationKey.trim().toUpperCase() : '';
+    const payerName = typeof req.body?.payerName === 'string' ? req.body.payerName.trim().slice(0, 120) : '';
+    const paymentRef = typeof req.body?.paymentRef === 'string' ? req.body.paymentRef.trim().slice(0, 120) : '';
+
+    if (!deviceId) {
+      return res.status(400).json({ error: 'معرف الجهاز غير صالح.' });
+    }
+    if (!rawCode || rawCode.length < 8) {
+      return res.status(400).json({ error: 'يرجى إدخال رمز تفعيل صحيح.' });
+    }
+
+    const store = readLicenseStore();
+    const codeHash = hashActivationCode(rawCode);
+    const matchedKey = store.issuedKeys.find(
+      (k) => k.codeHash === codeHash && (k.deviceId === deviceId || k.deviceId === '*')
+    );
+
+    if (!matchedKey) {
+      return res.status(400).json({
+        error: `رمز التفعيل غير صحيح أو غير مخصص لهذا الجهاز. يرجى سداد الرسوم والتواصل مع مدير التطبيق (${MANAGER_EMAIL}).`,
+      });
+    }
+
+    if (matchedKey.redeemedAt && matchedKey.deviceId !== deviceId) {
+      return res.status(400).json({ error: 'تم استخدام رمز التفعيل هذا مسبقاً على جهاز آخر.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    let licenseExpiresAt: string | null = null;
+    if (matchedKey.plan === 'monthly') {
+      licenseExpiresAt = addDaysIso(nowIso, 30);
+    } else if (matchedKey.plan === 'annual') {
+      licenseExpiresAt = addDaysIso(nowIso, 365);
+    }
+
+    const existingDev = store.devices[deviceId];
+    const updatedDev: StoredDeviceLicense = {
+      deviceId,
+      status: 'activated',
+      plan: matchedKey.plan,
+      trialStartedAt: existingDev?.trialStartedAt || nowIso,
+      trialExpiresAt: existingDev?.trialExpiresAt || addDaysIso(nowIso, TRIAL_DAYS),
+      activatedAt: nowIso,
+      licenseExpiresAt,
+      activationCodeMasked: matchedKey.codePreview,
+      payerName: payerName || matchedKey.payerName || existingDev?.payerName || null,
+      paymentRef: paymentRef || matchedKey.paymentRef || existingDev?.paymentRef || null,
+      lastCheckedAt: nowIso,
+    };
+
+    store.devices[deviceId] = updatedDev;
+    matchedKey.redeemedAt = nowIso;
+    store.requests.forEach((r) => {
+      if (r.deviceId === deviceId && r.status === 'pending') {
+        r.status = 'issued';
+        r.issuedCode = matchedKey.codePreview;
+      }
+    });
+    writeLicenseStore(store);
+
+    return res.json({
+      ok: true,
+      license: buildClientLicensePayload(updatedDev),
+    });
+  });
+
+  // ==================== APP MANAGER PORTAL ENDPOINTS ====================
+
+  app.get('/api/license/manager/auth-status', (_req, res) => {
+    const envPasscode = process.env.LICENSE_ADMIN_PASSCODE?.trim();
+    const store = readLicenseStore();
+    return res.json({
+      configured: Boolean(envPasscode || store.managerAuth?.passcodeHash),
+      usingEnvPasscode: Boolean(envPasscode),
+    });
+  });
+
+  app.post('/api/license/manager/bootstrap', (req, res) => {
+    const envPasscode = process.env.LICENSE_ADMIN_PASSCODE?.trim();
+    if (envPasscode) {
+      return res.status(409).json({ error: 'تم ضبط كلمة مرور المدير مسبقاً في إعدادات الخادم.' });
+    }
+
+    const store = readLicenseStore();
+    if (store.managerAuth?.passcodeHash) {
+      return res.status(409).json({ error: 'تم إعداد كلمة مرور مدير التطبيق مسبقاً. يرجى تسجيل الدخول بها.' });
+    }
+
+    const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+    if (passcode.length < 6) {
+      return res.status(400).json({ error: 'يجب أن تكون كلمة مرور مدير التطبيق 6 أحرف أو أرقام على الأقل.' });
+    }
+
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derived = crypto.scryptSync(passcode, salt, 64).toString('hex');
+    store.managerAuth = {
+      salt,
+      passcodeHash: derived,
+      claimedAt: new Date().toISOString(),
+    };
+    writeLicenseStore(store);
+
+    const token = issueManagerSessionToken();
+    return res.json({ ok: true, token });
+  });
+
+  app.post('/api/license/manager/login', (req, res) => {
+    const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+    if (!passcode) {
+      return res.status(400).json({ error: 'يرجى إدخال كلمة مرور مدير التطبيق.' });
+    }
+
+    const envPasscode = process.env.LICENSE_ADMIN_PASSCODE?.trim();
+    const store = readLicenseStore();
+
+    if (envPasscode) {
+      if (!safeComparePasscode(passcode, envPasscode)) {
+        return res.status(401).json({ error: 'كلمة مرور مدير التطبيق غير صحيحة.' });
+      }
+      return res.json({ ok: true, token: issueManagerSessionToken() });
+    }
+
+    if (!store.managerAuth?.passcodeHash || !store.managerAuth?.salt) {
+      return res.status(412).json({ error: 'لم يتم إعداد كلمة مرور المدير بعد.' });
+    }
+
+    const derived = crypto.scryptSync(passcode, store.managerAuth.salt, 64);
+    const storedBuf = Buffer.from(store.managerAuth.passcodeHash, 'hex');
+    if (derived.length !== storedBuf.length || !crypto.timingSafeEqual(derived, storedBuf)) {
+      return res.status(401).json({ error: 'كلمة مرور مدير التطبيق غير صحيحة.' });
+    }
+
+    return res.json({ ok: true, token: issueManagerSessionToken() });
+  });
+
+  app.get('/api/license/manager/overview', (req, res) => {
+    if (!verifyManagerSession(req)) {
+      return res.status(401).json({ error: 'غير مصرح. يرجى تسجيل الدخول كمدير للتطبيق.' });
+    }
+    const store = readLicenseStore();
+    return res.json({
+      managerEmail: MANAGER_EMAIL,
+      requests: store.requests,
+      devices: Object.values(store.devices).map(buildClientLicensePayload),
+      issuedKeysCount: store.issuedKeys.length,
+    });
+  });
+
+  app.post('/api/license/manager/issue', (req, res) => {
+    if (!verifyManagerSession(req)) {
+      return res.status(401).json({ error: 'غير مصرح. يرجى تسجيل الدخول كمدير للتطبيق.' });
+    }
+
+    const targetDeviceId = normalizeDeviceId(req.body?.targetDeviceId);
+    const planRaw = req.body?.plan;
+    const plan: 'monthly' | 'annual' | 'lifetime' =
+      planRaw === 'monthly' || planRaw === 'annual' ? planRaw : 'lifetime';
+    const payerName = typeof req.body?.payerName === 'string' ? req.body.payerName.trim().slice(0, 120) : '';
+    const paymentRef = typeof req.body?.paymentRef === 'string' ? req.body.paymentRef.trim().slice(0, 120) : '';
+    const activateImmediately = Boolean(req.body?.activateImmediately);
+
+    if (!targetDeviceId) {
+      return res.status(400).json({ error: 'معرف الجهاز المستهدف غير صالح.' });
+    }
+
+    const planTag = plan === 'lifetime' ? 'PRO' : plan === 'annual' ? '1YR' : '30D';
+    const randPart = crypto.randomBytes(3).toString('hex').toUpperCase();
+    const sigPart = crypto
+      .createHmac('sha256', getLicenseSigningKey())
+      .update(`${targetDeviceId}:${plan}:${randPart}`)
+      .digest('hex')
+      .slice(0, 6)
+      .toUpperCase();
+    const activationCode = `ALS-${planTag}-${randPart}-${sigPart}`;
+    const codePreview = `${activationCode.slice(0, 11)}••••${activationCode.slice(-3)}`;
+
+    const nowIso = new Date().toISOString();
+    let expiresAt: string | null = null;
+    if (plan === 'monthly') expiresAt = addDaysIso(nowIso, 30);
+    if (plan === 'annual') expiresAt = addDaysIso(nowIso, 365);
+
+    const store = readLicenseStore();
+    store.issuedKeys.unshift({
+      id: `key_${Date.now()}`,
+      codeHash: hashActivationCode(activationCode),
+      codePreview,
+      deviceId: targetDeviceId,
+      plan,
+      payerName,
+      paymentRef,
+      issuedAt: nowIso,
+      expiresAt,
+      redeemedAt: activateImmediately ? nowIso : null,
+    });
+
+    let updatedLicense = null;
+    if (activateImmediately) {
+      const existingDev = store.devices[targetDeviceId];
+      const updatedDev: StoredDeviceLicense = {
+        deviceId: targetDeviceId,
+        status: 'activated',
+        plan,
+        trialStartedAt: existingDev?.trialStartedAt || nowIso,
+        trialExpiresAt: existingDev?.trialExpiresAt || addDaysIso(nowIso, TRIAL_DAYS),
+        activatedAt: nowIso,
+        licenseExpiresAt: expiresAt,
+        activationCodeMasked: codePreview,
+        payerName: payerName || existingDev?.payerName || null,
+        paymentRef: paymentRef || existingDev?.paymentRef || null,
+        lastCheckedAt: nowIso,
+      };
+      store.devices[targetDeviceId] = updatedDev;
+      updatedLicense = buildClientLicensePayload(updatedDev);
+    }
+
+    store.requests.forEach((r) => {
+      if (r.deviceId === targetDeviceId && r.status === 'pending') {
+        r.status = 'issued';
+        r.issuedCode = codePreview;
+      }
+    });
+
+    writeLicenseStore(store);
+
+    return res.json({
+      ok: true,
+      activationCode,
+      codePreview,
+      plan,
+      expiresAt,
+      license: updatedLicense,
+    });
+  });
+
+  app.post('/api/license/manager/set-trial', (req, res) => {
+    if (!verifyManagerSession(req)) {
+      return res.status(401).json({ error: 'غير مصرح. يرجى تسجيل الدخول كمدير للتطبيق.' });
+    }
+
+    const targetDeviceId = normalizeDeviceId(req.body?.targetDeviceId);
+    const action = req.body?.action;
+    if (!targetDeviceId || (action !== 'reset' && action !== 'expire')) {
+      return res.status(400).json({ error: 'بيانات الطلب غير صالحة.' });
+    }
+
+    const store = readLicenseStore();
+    const nowIso = new Date().toISOString();
+    const existing = store.devices[targetDeviceId];
+
+    if (action === 'expire') {
+      const expiredIso = new Date(Date.now() - 60 * 1000).toISOString();
+      const updatedDev: StoredDeviceLicense = {
+        deviceId: targetDeviceId,
+        status: 'expired',
+        plan: 'trial',
+        trialStartedAt: existing?.trialStartedAt || addDaysIso(nowIso, -TRIAL_DAYS),
+        trialExpiresAt: expiredIso,
+        activatedAt: null,
+        licenseExpiresAt: null,
+        activationCodeMasked: null,
+        lastCheckedAt: nowIso,
+      };
+      store.devices[targetDeviceId] = updatedDev;
+      writeLicenseStore(store);
+      return res.json({ ok: true, license: buildClientLicensePayload(updatedDev) });
+    } else {
+      const updatedDev: StoredDeviceLicense = {
+        deviceId: targetDeviceId,
+        status: 'trial',
+        plan: 'trial',
+        trialStartedAt: nowIso,
+        trialExpiresAt: addDaysIso(nowIso, TRIAL_DAYS),
+        activatedAt: null,
+        licenseExpiresAt: null,
+        activationCodeMasked: null,
+        lastCheckedAt: nowIso,
+      };
+      store.devices[targetDeviceId] = updatedDev;
+      writeLicenseStore(store);
+      return res.json({ ok: true, license: buildClientLicensePayload(updatedDev) });
+    }
   });
 
   // AI Agent Chat + Optional TTS Audio Response

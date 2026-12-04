@@ -21,13 +21,17 @@ import {
   Link2,
   FileCode,
   Sparkles,
+  KeyRound,
+  Mail,
 } from 'lucide-react';
 import {
   AppSettings,
   Language,
+  LicenseInfo,
 } from '../types';
 import { DICTIONARY } from '../lib/i18n';
 import { CalcUtil } from '../lib/calc';
+import { MANAGER_EMAIL } from '../lib/license';
 
 interface SettingsViewProps {
   lang: Language;
@@ -39,6 +43,8 @@ interface SettingsViewProps {
   onWipeData: () => void;
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
+  licenseInfo?: LicenseInfo;
+  onOpenActivation?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -51,6 +57,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onWipeData,
   onOpenPrivacy,
   onOpenTerms,
+  licenseInfo,
+  onOpenActivation,
 }) => {
   const t = (k: string) => DICTIONARY[lang][k] || k;
 
@@ -147,6 +155,106 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#0d3b2e] text-white px-5 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold border border-[#c9a227]">
           <CheckCircle2 className="w-4 h-4 text-[#c9a227]" />
           <span>تم حفظ الإعدادات بنجاح</span>
+        </div>
+      )}
+
+      {/* License, Trial & Activation Card */}
+      {licenseInfo && (
+        <div className="bg-white rounded-2xl p-5 border border-[#e2e7e4] shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-[#0d3b2e] flex items-center justify-center shrink-0">
+                <KeyRound className="w-5 h-5 text-[#c9a227]" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-sm sm:text-base text-[#0d3b2e]">
+                  الترخيص والفترة التجريبية والتفعيل
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  متابعة حالة الاشتراك والتواصل مع مدير التطبيق لتسديد الرسوم والحصول على مفتاح التفعيل
+                </p>
+              </div>
+            </div>
+
+            {onOpenActivation && (
+              <button
+                type="button"
+                onClick={onOpenActivation}
+                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-[#0d3b2e] text-white hover:bg-[#12503d] transition shadow-xs flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+              >
+                <KeyRound className="w-4 h-4 text-[#c9a227]" />
+                <span>
+                  {licenseInfo.status === 'activated'
+                    ? 'إدارة الترخيص وبوابة المدير'
+                    : 'تفعيل التطبيق الآن'}
+                </span>
+              </button>
+            )}
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+              <div className="text-[11px] font-bold text-gray-500">حالة الترخيص</div>
+              <div
+                className={`text-sm font-extrabold mt-1 ${
+                  licenseInfo.status === 'activated'
+                    ? 'text-emerald-700'
+                    : licenseInfo.status === 'expired'
+                      ? 'text-red-700'
+                      : 'text-amber-700'
+                }`}
+              >
+                {licenseInfo.status === 'activated'
+                  ? 'مفعّل بالكامل'
+                  : licenseInfo.status === 'expired'
+                    ? 'انتهت الفترة التجريبية'
+                    : 'فترة تجريبية مجانية'}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+              <div className="text-[11px] font-bold text-gray-500">
+                {licenseInfo.status === 'activated' ? 'نوع الخطة' : 'المدة المتبقية'}
+              </div>
+              <div className="text-sm font-extrabold text-[#0d3b2e] mt-1 font-mono tabular-nums">
+                {licenseInfo.status === 'activated'
+                  ? licenseInfo.plan === 'lifetime'
+                    ? 'ترخيص دائم'
+                    : licenseInfo.plan === 'annual'
+                      ? `سنوي (${licenseInfo.daysRemaining} يوم)`
+                      : `شهري (${licenseInfo.daysRemaining} يوم)`
+                  : `${licenseInfo.daysRemaining} من ${licenseInfo.trialDaysTotal} يوم`}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+              <div className="text-[11px] font-bold text-gray-500">معرّف التثبيت (Device ID)</div>
+              <div className="flex items-center justify-between gap-2 mt-1">
+                <span className="font-mono text-xs font-bold text-gray-900 select-all" dir="ltr">
+                  {licenseInfo.deviceId}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(licenseInfo.deviceId, 'device_id')}
+                  className="text-[11px] font-bold text-[#0d3b2e] hover:underline shrink-0"
+                >
+                  {copiedKey === 'device_id' ? 'تم النسخ' : 'نسخ'}
+                </button>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-200/80">
+              <div className="text-[11px] font-bold text-gray-500">بريد مدير التطبيق للتفعيل</div>
+              <a
+                href={`mailto:${MANAGER_EMAIL}`}
+                className="mt-1 inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#0d3b2e] hover:underline break-all"
+                dir="ltr"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#c9a227] shrink-0" />
+                <span>{MANAGER_EMAIL}</span>
+              </a>
+            </div>
+          </div>
         </div>
       )}
 
