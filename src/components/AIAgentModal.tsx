@@ -181,7 +181,7 @@ export const AIAgentModal: React.FC<AIAgentModalProps> = ({
 
   const resolveApiUrl = (path: string) => {
     if (typeof window !== 'undefined' && window.location.protocol === 'file:' && path.startsWith('/')) {
-      return `https://ais-pre-bape2se4aic4sp4den3yl6-932553455539.europe-west2.run.app${path}`;
+      return `https://abdullahsarem.com${path}`;
     }
     return path;
   };

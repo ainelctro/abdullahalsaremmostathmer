@@ -227,7 +227,7 @@ export const INITIAL_USERS: AppUser[] = [
     name: 'عبدالله الصارم (المسؤول العام)',
     role: 'admin',
     pin: 'Alsarem@2026',
-    email: 'admin@abdullahalsarem.net',
+    email: 'admin@abdullahsarem.com',
     phone: '+966 50 123 4567',
     status: 'active',
     permissions: { ...FULL_PERMISSIONS },

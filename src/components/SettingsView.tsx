@@ -67,7 +67,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [companyEn, setCompanyEn] = useState(settings.companyEn);
   const [phone, setPhone] = useState(settings.phone);
   const [email, setEmail] = useState(settings.email);
-  const [website, setWebsite] = useState(settings.website || 'https://abdullahalsarem.net');
+  const [website, setWebsite] = useState(settings.website || 'https://abdullahsarem.com');
   const [crn, setCrn] = useState(settings.crn);
   const [addressAr, setAddressAr] = useState(settings.addressAr);
 
@@ -339,7 +339,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   type="url"
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
-                  placeholder="https://abdullahalsarem.net"
+                  placeholder="https://abdullahsarem.com"
                   className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#0d3b2e] focus:outline-hidden font-mono text-left"
                   dir="ltr"
                 />
@@ -515,7 +515,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </div>
 
-      {/* Domain Linkage & abdullahalsarem.net Integration Section */}
+      {/* Domain Linkage & abdullahsarem.com Integration Section */}
       <div className="bg-white rounded-2xl p-5 border border-[#e2e7e4] shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
           <div className="flex items-center gap-2.5">
@@ -525,7 +525,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-extrabold text-sm sm:text-base text-[#0d3b2e]">
-                  ربط وتكامل الموقع الرسمي (abdullahalsarem.net)
+                  ربط وتكامل الموقع الرسمي (abdullahsarem.com)
                 </h3>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
@@ -563,7 +563,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0d3b2e] hover:bg-[#12503d] text-white transition flex items-center gap-1.5 shadow-xs"
             >
               <ExternalLink className="w-3.5 h-3.5 text-[#c9a227]" />
-              <span>زيارة abdullahalsarem.net</span>
+              <span>زيارة abdullahsarem.com</span>
             </a>
           </div>
         </div>
@@ -572,7 +572,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5">
           <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200/70 text-right">
             <div className="text-[10px] text-gray-500 font-bold">النطاق الأساسي</div>
-            <div className="font-mono font-bold text-xs text-[#0d3b2e] truncate mt-0.5">abdullahalsarem.net</div>
+            <div className="font-mono font-bold text-xs text-[#0d3b2e] truncate mt-0.5">abdullahsarem.com</div>
             <div className="text-[10px] text-emerald-700 mt-1 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
               <span>مضبوط ونشط</span>
@@ -618,7 +618,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <span className="text-xs text-emerald-300 font-bold">متاح للجميع دون الحاجة لتسجيل دخول مسبق</span>
               </div>
               <div className="font-mono text-xs sm:text-sm text-emerald-100 select-all font-bold break-all" dir="ltr">
-                https://ais-pre-bape2se4aic4sp4den3yl6-932553455539.europe-west2.run.app
+                https://abdullahsarem.com/
               </div>
             </div>
 
@@ -627,7 +627,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 onClick={() =>
                   copyToClipboard(
-                    'https://ais-pre-bape2se4aic4sp4den3yl6-932553455539.europe-west2.run.app',
+                    'https://abdullahsarem.com/',
                     'public_link'
                   )
                 }
@@ -647,7 +647,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </button>
 
               <a
-                href="https://ais-pre-bape2se4aic4sp4den3yl6-932553455539.europe-west2.run.app"
+                href="https://abdullahsarem.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5 border border-white/20"
@@ -681,7 +681,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 onClick={() =>
                   copyToClipboard(
-                    `<iframe src="https://ais-pre-bape2se4aic4sp4den3yl6-932553455539.europe-west2.run.app" title="نظام حسابات المستثمرين — عبدالله الصارم" width="100%" height="850" frameborder="0" allow="microphone; clipboard-write; fullscreen" style="border:none; border-radius:18px; width:100%; min-height:850px; box-shadow:0 10px 30px rgba(0,0,0,0.08);"></iframe>`,
+                    `<iframe src="https://abdullahsarem.com/" title="نظام حسابات المستثمرين — عبدالله الصارم" width="100%" height="850" frameborder="0" allow="microphone; clipboard-write; fullscreen" style="border:none; border-radius:18px; width:100%; min-height:850px; box-shadow:0 10px 30px rgba(0,0,0,0.08);"></iframe>`,
                     'iframe'
                   )
                 }
@@ -707,7 +707,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 dir="ltr"
               >
 {`<iframe
-  src="https://ais-pre-bape2se4aic4sp4den3yl6-932553455539.europe-west2.run.app"
+  src="https://abdullahsarem.com/"
   title="عبدالله الصارم الاستثمارية"
   width="100%"
   height="850"
@@ -733,7 +733,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   سجلات الـ DNS المعتمدة (Cloudflare / CPanel)
                 </h4>
                 <p className="text-[11px] text-gray-500">
-                  لربط النطاق المباشر أو نطاق فرعي مثل app.abdullahalsarem.net
+                  لربط النطاق المباشر أو نطاق فرعي مثل app.abdullahsarem.com
                 </p>
               </div>
             </div>
@@ -752,13 +752,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <tr>
                     <td className="p-1.5 font-bold text-blue-700">CNAME</td>
                     <td className="p-1.5">app</td>
-                    <td className="p-1.5 text-gray-800">abdullahalsarem.net</td>
+                    <td className="p-1.5 text-gray-800">abdullahsarem.com</td>
                     <td className="p-1.5 text-[10px] text-emerald-700 font-sans font-bold">جاهز ✅</td>
                   </tr>
                   <tr>
                     <td className="p-1.5 font-bold text-blue-700">CNAME</td>
                     <td className="p-1.5">www</td>
-                    <td className="p-1.5 text-gray-800">abdullahalsarem.net</td>
+                    <td className="p-1.5 text-gray-800">abdullahsarem.com</td>
                     <td className="p-1.5 text-[10px] text-emerald-700 font-sans font-bold">جاهز ✅</td>
                   </tr>
                   <tr>
@@ -779,10 +779,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     `server {
     listen 80;
     listen 443 ssl http2;
-    server_name abdullahalsarem.net www.abdullahalsarem.net;
+    server_name abdullahsarem.com www.abdullahsarem.com;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:8100;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';

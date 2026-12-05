@@ -20,8 +20,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   addressAr: 'المملكة العربية السعودية — الرياض',
   addressEn: 'Kingdom of Saudi Arabia — Riyadh',
   phone: '+966 50 123 4567',
-  email: 'info@abdullahalsarem.net',
-  website: 'https://abdullahalsarem.net',
+  email: 'info@abdullahsarem.com',
+  website: 'https://abdullahsarem.com',
   crn: '1010889922',
   logo: null,
   logoUrl: '/assets/logo.svg',
@@ -125,9 +125,22 @@ export function getInitialState(): AppState {
       }
     }
 
+    const mergedSettings = {
+      ...defaultState.settings,
+      ...(parsed.settings || {}),
+      currency: 'USD' as const,
+      currencyAr: '$',
+    };
+    if (!mergedSettings.website || mergedSettings.website === 'https://abdullahalsarem.net') {
+      mergedSettings.website = 'https://abdullahsarem.com';
+    }
+    if (!mergedSettings.email || mergedSettings.email === 'info@abdullahalsarem.net') {
+      mergedSettings.email = 'info@abdullahsarem.com';
+    }
+
     return {
       version: 1,
-      settings: { ...defaultState.settings, ...(parsed.settings || {}), currency: 'USD', currencyAr: '$' },
+      settings: mergedSettings,
       investors: loadedInvestors,
       deposits: parsed.deposits || [],
       payouts: parsed.payouts || [],

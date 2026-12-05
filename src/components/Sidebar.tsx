@@ -58,7 +58,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   companyEn,
   taglineAr,
   taglineEn,
-  website = 'https://abdullahalsarem.net',
+  website = 'https://abdullahsarem.com',
   logoSrc,
   isOpenMobile,
   onCloseMobile,
@@ -72,6 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout,
 }) => {
   const t = (k: string) => DICTIONARY[lang][k] || k;
+  const domainLabel = website.replace(/^https?:\/\//i, '').replace(/\/+$/, '') || 'abdullahsarem.com';
 
   const roleConfig = currentUser ? ROLE_CONFIGS[currentUser.role] || ROLE_CONFIGS.custom : null;
 
@@ -323,7 +324,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="w-full mt-2 p-2.5 rounded-xl bg-black/30 hover:bg-black/50 border border-[#c9a227]/30 text-white/90 hover:text-white transition flex items-center justify-between text-xs group"
-            title="الموقع الرسمي: abdullahalsarem.net"
+            title={`الموقع الرسمي: ${domainLabel}`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-6 h-6 rounded-lg bg-emerald-800/80 flex items-center justify-center shrink-0">
@@ -332,7 +333,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="min-w-0 text-right">
                 <div className="text-[10px] text-emerald-300 font-medium leading-none">الموقع الرسمي المعتمد</div>
                 <div className="font-mono font-bold text-xs text-[#fbf5e2] group-hover:text-[#c9a227] transition truncate mt-1">
-                  abdullahalsarem.net
+                  {domainLabel}
                 </div>
               </div>
             </div>

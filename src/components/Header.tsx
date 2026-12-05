@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenGooglePlay,
   companyAr,
   companyEn,
-  website = 'https://abdullahalsarem.net',
+  website = 'https://abdullahsarem.com',
   logoSrc,
   isInstallable,
   onInstallApp,
@@ -61,6 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
   onLogout,
 }) => {
   const t = (k: string) => DICTIONARY[lang][k] || k;
+  const domainLabel = website.replace(/^https?:\/\//i, '').replace(/\/+$/, '') || 'abdullahsarem.com';
 
   const viewTitles: Record<string, string> = {
     dashboard: t('nav.dashboard'),
@@ -211,10 +212,10 @@ export const Header: React.FC<HeaderProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-[#0d3b2e] hover:bg-emerald-100 border border-emerald-200 transition shrink-0"
-            title="زيارة الموقع الرسمي: abdullahalsarem.net"
+            title={`زيارة الموقع الرسمي: ${domainLabel}`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="font-mono text-[11px] font-bold">abdullahalsarem.net</span>
+            <span className="font-mono text-[11px] font-bold">{domainLabel}</span>
             <ExternalLink className="w-3 h-3 text-[#c9a227]" />
           </a>
         </div>

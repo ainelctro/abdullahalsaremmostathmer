@@ -82,7 +82,7 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             <p>
               لأي استفسارات حول سياسة الخصوصية، يرجى التواصل عبر البريد الإلكتروني الرسمي للمنشأة:
               <br />
-              <strong className="font-mono text-emerald-800">info@abdullahalsarem.net</strong>
+              <strong className="font-mono text-emerald-800">info@abdullahsarem.com</strong>
             </p>
           </div>
 

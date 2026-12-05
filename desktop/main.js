@@ -27,7 +27,7 @@ function createWindow() {
   if (fs.existsSync(localAppPath)) {
     mainWindow.loadFile(localAppPath);
   } else {
-    mainWindow.loadURL('https://abdullahalsarem.net/app.html').catch(() => {
+    mainWindow.loadURL('https://abdullahsarem.com/app.html').catch(() => {
       mainWindow.loadFile(path.join(__dirname, 'index.html'));
     });
   }
@@ -124,11 +124,11 @@ function buildMenu() {
       submenu: [
         {
           label: 'الموقع الرسمي (Official Website)',
-          click: () => shell.openExternal('https://abdullahalsarem.net'),
+          click: () => shell.openExternal('https://abdullahsarem.com'),
         },
         {
           label: 'سياسة الخصوصية (Privacy Policy)',
-          click: () => shell.openExternal('https://abdullahalsarem.net/privacy.html'),
+          click: () => shell.openExternal('https://abdullahsarem.com/privacy.html'),
         },
         { type: 'separator' },
         {

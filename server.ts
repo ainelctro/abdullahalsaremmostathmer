@@ -171,7 +171,9 @@ function extractAiErrorInfo(err: any, lang: 'ar' | 'en' = 'ar'): { status: numbe
 
 const MANAGER_EMAIL = 'malek.arr2006@gmail.com';
 const TRIAL_DAYS = 14;
-const LICENSE_STORE_PATH = path.resolve(__dirname, '.alsarem-license-store.json');
+const LICENSE_STORE_PATH = process.env.LICENSE_STORE_PATH?.trim()
+  ? path.resolve(process.env.LICENSE_STORE_PATH.trim())
+  : path.resolve(__dirname, '.alsarem-license-store.json');
 const IN_MEMORY_SIGNING_KEY = crypto.randomBytes(32).toString('hex');
 
 function getLicenseSigningKey(): string {
@@ -249,6 +251,7 @@ function readLicenseStore(): LicenseStore {
 
 function writeLicenseStore(store: LicenseStore): void {
   try {
+    fs.mkdirSync(path.dirname(LICENSE_STORE_PATH), { recursive: true });
     fs.writeFileSync(LICENSE_STORE_PATH, JSON.stringify(store, null, 2), 'utf-8');
   } catch (err) {
     console.error('Error writing license store:', err);
@@ -352,6 +355,7 @@ function verifyManagerSession(req: express.Request): boolean {
 }
 
 async function createServer() {
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '15mb' }));
 
   app.use('/api', (req, res, next) => {
@@ -1190,7 +1194,7 @@ ${sanitizedContext ? `\nCurrent live system context:\n${sanitizedContext}` : ''}
 
     <div class="qr-box">
       <div class="qr-text">امسح الباركود بكاميرا هاتفك للتحميل فوراً:</div>
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://ais-pre-bape2se4aic4sp4den3yl6-932553455539.europe-west2.run.app/downloads/alsarem-app.apk&bgcolor=ffffff&color=0d3b2e&margin=2" alt="QR Code">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://abdullahsarem.com/downloads/alsarem-app.apk&bgcolor=ffffff&color=0d3b2e&margin=2" alt="QR Code">
       <div style="font-size: 11px; color: #6b7772;">رابط مباشر آمن وسريع</div>
     </div>
 

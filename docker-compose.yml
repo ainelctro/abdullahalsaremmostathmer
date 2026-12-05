@@ -4,3 +4,16 @@ services:
     restart: unless-stopped
     ports:
       - "8100:80"
+    environment:
+      - NODE_ENV=production
+      - PORT=80
+      - APP_URL=https://abdullahsarem.com
+      - LICENSE_STORE_PATH=/app/data/license-store.json
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - LICENSE_ADMIN_PASSCODE=${LICENSE_ADMIN_PASSCODE:-}
+      - LICENSE_SIGNING_SECRET=${LICENSE_SIGNING_SECRET:-}
+    volumes:
+      - alsarem_data:/app/data
+
+volumes:
+  alsarem_data:
