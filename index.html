@@ -1,125 +1,15 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
-    <script>
-      (function() {
-        // Suppress harmless Vite HMR WebSocket connection errors in sandbox/iframe environment
-        var OrigWebSocket = window.WebSocket;
-        if (OrigWebSocket) {
-          window.WebSocket = function(url, protocols) {
-            if (protocols === 'vite-hmr' || (typeof url === 'string' && (url.indexOf('vite') !== -1 || url.indexOf('@vite') !== -1))) {
-              var listeners = {};
-              var mockWs = {
-                readyState: 1, // OPEN
-                protocol: 'vite-hmr',
-                bufferedAmount: 0,
-                extensions: '',
-                binaryType: 'blob',
-                url: url,
-                addEventListener: function(event, cb) {
-                  listeners[event] = listeners[event] || [];
-                  listeners[event].push(cb);
-                  if (event === 'open') {
-                    setTimeout(function() {
-                      try { cb({ type: 'open' }); } catch(e) {}
-                    }, 0);
-                  }
-                },
-                removeEventListener: function(event, cb) {
-                  if (listeners[event]) {
-                    listeners[event] = listeners[event].filter(function(fn) { return fn !== cb; });
-                  }
-                },
-                dispatchEvent: function() { return true; },
-                send: function() {},
-                close: function() {
-                  mockWs.readyState = 3;
-                  if (listeners['close']) {
-                    listeners['close'].forEach(function(fn) {
-                      try { fn({ type: 'close', wasClean: true, code: 1000, reason: 'Normal Closure' }); } catch(e) {}
-                    });
-                  }
-                }
-              };
-              mockWs.onopen = null;
-              mockWs.onclose = null;
-              mockWs.onerror = null;
-              mockWs.onmessage = null;
-              return mockWs;
-            }
-            return new OrigWebSocket(url, protocols);
-          };
-          window.WebSocket.prototype = OrigWebSocket.prototype;
-          window.WebSocket.CONNECTING = 0;
-          window.WebSocket.OPEN = 1;
-          window.WebSocket.CLOSING = 2;
-          window.WebSocket.CLOSED = 3;
-        }
-
-        var origError = console.error;
-        console.error = function() {
-          for (var i = 0; i < arguments.length; i++) {
-            var arg = arguments[i];
-            if (typeof arg === 'string' && (arg.indexOf('WebSocket closed without opened') !== -1 || (arg.indexOf('[vite]') !== -1 && arg.indexOf('WebSocket') !== -1))) {
-              return;
-            }
-          }
-          return origError.apply(console, arguments);
-        };
-      })();
-    </script>
-    <title>عبدالله الصارم الاستثمارية — نظام حسابات المستثمرين</title>
-    <link rel="canonical" href="https://abdullahsarem.com/" />
-    <meta name="description" content="نظام متكامل لإدارة حسابات المستثمرين واحتساب الأرباح الشهرية بنسبة 40%–45% مع قفل الأصول وكشوف الحساب والسندات والإدخال الصوتي، متوافق كلياً مع متطلبات متجر جوجل بلاي PWA و APK." />
-    <meta property="og:title" content="عبدالله الصارم الاستثمارية — نظام حسابات المستثمرين" />
-    <meta property="og:description" content="نظام متكامل لإدارة حسابات المستثمرين واحتساب الأرباح الشهرية بنسبة 40%–45% مع قفل الأصول وكشوف الحساب والسندات والإدخال الصوتي، متوافق كلياً مع متطلبات متجر جوجل بلاي PWA و APK." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://abdullahsarem.com/" />
-    <meta property="og:site_name" content="عبدالله الصارم الاستثمارية" />
-    <meta property="og:image" content="https://abdullahsarem.com/pwa-512x512.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="عبدالله الصارم الاستثمارية — نظام حسابات المستثمرين" />
-    <meta name="twitter:description" content="نظام متكامل لإدارة حسابات المستثمرين واحتساب الأرباح الشهرية بنسبة 40%–45% مع قفل الأصول وكشوف الحساب والسندات والإدخال الصوتي." />
-    <meta name="twitter:image" content="https://abdullahsarem.com/pwa-512x512.png" />
-    <meta name="theme-color" content="#0d3b2e" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="الصارم" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Google AdSense Verification & Auto Ads -->
-    <meta name="google-adsense-account" content="ca-pub-8057688628442184" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8057688628442184" crossorigin="anonymous"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8195195210841378" crossorigin="anonymous"></script>
-    <!-- Schema.org Structured Data for abdullahsarem.com -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "عبدالله الصارم الاستثمارية — نظام حسابات المستثمرين",
-      "url": "https://abdullahsarem.com/",
-      "applicationCategory": "FinanceApplication",
-      "operatingSystem": "All",
-      "browserRequirements": "Requires JavaScript. Requires HTML5.",
-      "softwareVersion": "1.0.0",
-      "description": "نظام متكامل لإدارة حسابات المستثمرين واحتساب الأرباح الشهرية بنسبة 40%–45% مع قفل الأصول وكشوف الحساب والسندات والإدخال الصوتي.",
-      "creator": {
-        "@type": "Organization",
-        "name": "عبدالله الصارم الاستثمارية",
-        "url": "https://abdullahsarem.com"
-      }
-    }
-    </script>
-  </head>
-  <body class="bg-[#f4f6f4] text-[#141a17] font-['Tajawal',sans-serif] antialiased select-none selection:bg-[#c9a227]/30 min-h-screen">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>واجهة المستثمر</title>
+  <meta http-equiv="refresh" content="0; url=https://aistudio.google.com/apps/9a297033-81df-4a79-b027-6f334fe77f2f?showPreview=true&showAssistant=true&fullscreenApplet=true" />
+  <script>
+    window.location.replace("https://aistudio.google.com/apps/9a297033-81df-4a79-b027-6f334fe77f2f?showPreview=true&showAssistant=true&fullscreenApplet=true");
+  </script>
+</head>
+<body>
+  <p>جارٍ فتح واجهة المستثمر...</p>
+</body>
 </html>
-
